@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* =========================
+   THEME
+========================= */
+
+:root {
+  --bg: #000000;
+  --sidebar: #0A0A0A;
+  --card: #141414;
+  --hover: #1E1E1E;
+  --border: #2A2A2A;
+
+  --text: #FFFFFF;
+  --text-secondary: #A3A3A3;
+
+  --critical: #EF4444;
+  --high: #F97316;
+  --medium: #FACC15;
+  --low: #22C55E;
+
+  --radius: 12px;
+}
+
+/* =========================
+   GLOBALS
+========================= */
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "open sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* =========================
+   REUSABLE COMPONENTS
+========================= */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  
+}
+
+.sidebar {
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+}
+
+.btn {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: 0.2s;
+}
+select option:checked {
+    background: #333;
+    color: white;
+}
+
+select option:hover {
+    background: #444;
+    color: white;
+}
+.btn:hover {
+  background: var(--hover);
+}
+
+.secondary-text {
+  color: var(--text-secondary);
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.input-field {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+select {
+    background-color: #171717;
+    color: white;
+}
+
+select option {
+    background-color: #171717;
+    color: white;
+}
+.input-field:focus {
+    border-color: white;
+}
+
+.btn-primary {
+    background: white;
+    color: black;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
