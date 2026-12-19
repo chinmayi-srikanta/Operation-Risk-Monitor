@@ -1,80 +1,75 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
-
-function Login() {
-  const navigate = useNavigate();
-
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-  });
-
-  function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  }
-
-  async function handleSubmit(e) {
+export default function Login() {
+  const navigate = useNavigate(),
+    [form, setForm] = useState({ email: "", password: "" }),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  async function submit(e) {
     e.preventDefault();
-
+    setError("");
+    setBusy(true);
     try {
-      const response = await api.post("/auth/login", form);
-
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-
+      const r = await api.post("/auth/login", form);
+      localStorage.setItem("token", r.data.token);
+      localStorage.setItem("user", JSON.stringify(r.data.user));
       navigate("/dashboard");
-
-    } catch (error) {
-      console.error(error);
-      alert("Invalid email or password");
+    } catch (e) {
+      setError(
+        e.response?.data?.error?.message ||
+          e.response?.data?.message ||
+          "Can't reach the server",
+      );
+    } finally {
+      setBusy(false);
     }
   }
-
   return (
-    <div className="min-h-screen flex items-center justify-center">
-
-      <form
-        onSubmit={handleSubmit}
-        className="card p-8 w-[420px]"
-      >
-
-        <h1 className="text-3xl font-bold mb-8 text-center">
-          Operational Risk
-        </h1>
-
-        <input
-          className="input-field mb-4"
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-        />
-
-        <input
-          className="input-field mb-6"
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-        />
-
+    <main className="login-wrap">
+      <form className="login-form" onSubmit={submit}>
+        <div className="brand" style={{ marginBottom: 44 }}>
+          Operational Risk Monitor
+        </div>
+        <h1>Sign in</h1>
+        <p className="muted" style={{ marginBottom: 28 }}>
+          Use your account to review operational incidents.
+        </p>
+        <label className="field">
+          <span>Email</span>
+          <input
+            className="control"
+            autoComplete="username"
+            type="email"
+            required
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+        </label>
+        <label className="field">
+          <span>Password</span>
+          <input
+            className="control"
+            autoComplete="current-password"
+            type="password"
+            required
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
+        </label>
+        {error && (
+          <div className="inline-error" style={{ marginBottom: 16 }}>
+            {error}
+          </div>
+        )}
         <button
-          className="btn-primary w-full"
-          type="submit"
+          className="btn btn-accent"
+          style={{ width: "100%" }}
+          disabled={busy}
         >
-          Login
+          {busy ? "Signing in…" : "Sign in"}
         </button>
-
       </form>
-
-    </div>
+    </main>
   );
 }
-
-export default Login;

@@ -1,6 +1,6 @@
 import pool from "../config/db.js";
 
-export const getAlerts = async (req, res) => {
+export const getAlerts = async (req, res, next) => {
     try {
 
         const result = await pool.query(`
@@ -19,18 +19,10 @@ export const getAlerts = async (req, res) => {
 
         res.json(result.rows);
 
-    } catch (err) {
-
-        console.error(err);
-
-        res.status(500).json({
-            message: "Server Error"
-        });
-
-    }
+    } catch (err) { next(err); }
 };
 
-export const resolveAlert = async (req, res) => {
+export const resolveAlert = async (req, res, next) => {
   try {
     const { id } = req.params;
 
@@ -65,11 +57,5 @@ export const resolveAlert = async (req, res) => {
       message: "Alert Resolved"
     });
 
-  } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: "Server Error"
-    });
-  }
+  } catch (err) { next(err); }
 };

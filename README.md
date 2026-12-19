@@ -64,4 +64,4 @@ The API listens on `http://localhost:3000`; Vite normally serves the client on `
 
 ## Schema assumptions
 
-The original tracked SQL file was empty, so the initial migration is based only on columns referenced by the current server code. It assumes serial integer IDs, timestamp defaults, an `OPEN` default for new alerts, an `ANALYST` default for users' existing `role` field, and cascading deletion of alerts when their event is deleted. It does not add any new application tables or features.
+The original tracked SQL file was empty, so the initial migration is based only on columns referenced by the current server code. It assumes serial integer IDs, timestamp defaults, an `OPEN` default for new alerts, and an `ANALYST` default for users' existing `role` field. It does not add any new application tables or features.

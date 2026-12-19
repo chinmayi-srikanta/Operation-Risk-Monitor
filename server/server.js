@@ -12,6 +12,11 @@ const app = express();
 import alertRoutes from "./routes/alertRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import auditRoutes from "./routes/auditRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import ingestRoutes from "./routes/ingestRoutes.js";
+import incidentRoutes from "./routes/incidentRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
 app.use(cors());
 app.use(helmet());
 app.use(morgan("dev"));
@@ -21,6 +26,10 @@ app.use("/api/events", eventRoutes);
 app.use("/api/alerts", alertRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/audit-logs", auditRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/ingest", ingestRoutes);
+app.use("/api/incidents", incidentRoutes);
+app.use("/api/analytics", analyticsRoutes);
 app.get("/api/profile", authenticate, (req, res) => {
 
     res.json({
@@ -29,7 +38,7 @@ app.get("/api/profile", authenticate, (req, res) => {
     });
 
 });
-app.get("/", async (req, res) => {
+app.get("/", async (req, res, next) => {
   try {
     const result = await pool.query("SELECT NOW()");
     res.json({
@@ -37,16 +46,16 @@ app.get("/", async (req, res) => {
       database: "Connected",
       time: result.rows[0].now,
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      message: "Database Connection Failed",
-    });
-  }
+  } catch (err) { next(err); }
 });
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

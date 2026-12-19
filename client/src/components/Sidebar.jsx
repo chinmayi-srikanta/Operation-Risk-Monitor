@@ -1,50 +1,50 @@
-import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  ClipboardList,
-  TriangleAlert,
-  FileText,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { getProfile } from "../services/api";
 
-function Sidebar() {
-  const linkClass = ({ isActive }) =>
-    `w-full flex items-center gap-3 p-4 rounded-lg transition-colors ${
-      isActive
-        ? "bg-[var(--hover)] text-white font-semibold"
-        : "hover:bg-[var(--hover)]"
-    }`;
-
+export default function Sidebar() {
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    getProfile()
+      .then(setUser)
+      .catch(() => {
+        localStorage.removeItem("token");
+        navigate("/login");
+      });
+  }, [navigate]);
+  function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  }
+  const links = [
+    ["/dashboard", "Dashboard"],
+    ["/incidents", "Incidents"],
+    ["/events", "Events"],
+    ["/alerts", "Alerts"],
+    ...(user?.role === "ADMIN" ? [["/audit-logs", "Audit logs"]] : []),
+  ];
   return (
-    <aside className="sidebar fixed left-0 top-0 h-screen w-56 p-6">
-      <h1 className="text-2xl font-bold mb-10">
-        Operational Risk Monitor
-      </h1>
-
-      <nav className="space-y-3">
-
-        <NavLink to="/dashboard" className={linkClass}>
-          <LayoutDashboard size={20} />
-          <span>Dashboard</span>
+    <>
+      <header className="topbar">
+        <NavLink className="brand" to="/dashboard">
+          Operational Risk Monitor
         </NavLink>
-
-        <NavLink to="/events" className={linkClass}>
-          <ClipboardList size={20} />
-          <span>Events</span>
-        </NavLink>
-
-        <NavLink to="/alerts" className={linkClass}>
-          <TriangleAlert size={20} />
-          <span>Alerts</span>
-        </NavLink>
-
-        <NavLink to="/audit-logs" className={linkClass}>
-          <FileText size={20} />
-          <span>Audit Logs</span>
-        </NavLink>
-
-      </nav>
-    </aside>
+        <nav className="topnav">
+          {links.map(([to, label]) => (
+            <NavLink key={to} to={to}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="top-user">
+          <span>{user?.name || "Loading profile…"}</span>
+          <button className="text-link" onClick={logout}>
+            Log out
+          </button>
+        </div>
+      </header>
+    </>
   );
 }
-
-export default Sidebar;

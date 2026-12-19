@@ -8,6 +8,7 @@ function CreateEvent({ onEventCreated }) {
     severity: "",
     source: "",
   });
+  const [message, setMessage] = useState("");
 
   function handleChange(e) {
     setForm({
@@ -31,70 +32,84 @@ function CreateEvent({ onEventCreated }) {
 
       onEventCreated();
 
-      alert("Event created successfully!");
+      setMessage("Event created successfully");
     } catch (error) {
       console.error(error);
-      alert("Failed to create event");
+      setMessage(
+        error.response?.data?.error?.message ||
+          error.response?.data?.message ||
+          "Can't reach the server",
+      );
     }
   }
 
   return (
-    <form className="card p-6 mt-8" onSubmit={handleSubmit}>
-      <h2 className="section-title mb-6">
-        Create New Event
-      </h2>
+    <form className="section event-create" onSubmit={handleSubmit}>
+      <h2 style={{ marginBottom: 20 }}>Create New Event</h2>
 
-      <input
-        className="input-field mb-4"
-        type="text"
-        name="title"
-        placeholder="Title"
-        value={form.title}
-        onChange={handleChange}
-        required
-      />
+      <label className="field">
+        <span>Title</span>
+        <input
+          className="control"
+          type="text"
+          name="title"
+          value={form.title}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <textarea
-        className="input-field mb-4"
-        name="description"
-        placeholder="Description"
-        value={form.description}
-        onChange={handleChange}
-        required
-      />
+      <label className="field">
+        <span>Description</span>
+        <textarea
+          className="control"
+          name="description"
+          rows="3"
+          value={form.description}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <select
-        className="input-field mb-4"
-        name="severity"
-        placeholder="Severity"
-        value={form.severity}
-        onChange={handleChange}
-      >
-        <option value="" disabled className="text-#A3A3A3">
-  Select Severity
-</option>
-        <option value="LOW">LOW</option>
-        <option value="MEDIUM">MEDIUM</option>
-        <option value="HIGH">HIGH</option>
-        <option value="CRITICAL">CRITICAL</option>
-      </select>
+      <label className="field">
+        <span>Severity</span>
+        <select
+          className="control"
+          name="severity"
+          value={form.severity}
+          onChange={handleChange}
+          required
+        >
+          <option value="" disabled>
+            Select severity
+          </option>
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+          <option value="CRITICAL">Critical</option>
+        </select>
+      </label>
 
-      <input
-        className="input-field mb-6"
-        type="text"
-        name="source"
-        placeholder="Source"
-        value={form.source}
-        onChange={handleChange}
-        required
-      />
+      <label className="field">
+        <span>Source</span>
+        <input
+          className="control"
+          type="text"
+          name="source"
+          value={form.source}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <button
-        type="submit"
-        className="btn-primary"
-      >
+      <button type="submit" className="btn btn-accent">
         Create Event
       </button>
+      {message && (
+        <p className="muted" role="status">
+          {message}
+        </p>
+      )}
     </form>
   );
 }

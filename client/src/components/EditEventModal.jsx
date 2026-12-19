@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 
 function EditEventModal({ event, onClose, onSave }) {
@@ -34,72 +35,79 @@ function EditEventModal({ event, onClose, onSave }) {
   if (!event) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
-
-      <div className="card p-6 w-[500px]">
-
-        <h2 className="section-title mb-6">
+    <div className="dialog-backdrop" role="presentation" onMouseDown={onClose}>
+      <div
+        className="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-event-title"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <h2 id="edit-event-title" style={{ marginBottom: 20 }}>
           Edit Event
         </h2>
 
         <form onSubmit={handleSubmit}>
+          <label className="field">
+            <span>Title</span>
+            <input
+              className="control"
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              required
+            />
+          </label>
 
-          <input
-            className="input-field mb-4"
-            name="title"
-            value={form.title}
-            onChange={handleChange}
-          />
+          <label className="field">
+            <span>Description</span>
+            <textarea
+              className="control"
+              name="description"
+              rows="3"
+              value={form.description}
+              onChange={handleChange}
+            />
+          </label>
 
-          <textarea
-            className="input-field mb-4"
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-          />
-
-          <select
-            className="input-field mb-4"
-            name="severity"
-            value={form.severity}
-            onChange={handleChange}
-          >
-            <option value="LOW">LOW</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="HIGH">HIGH</option>
-            <option value="CRITICAL">CRITICAL</option>
-          </select>
-
-          <input
-            className="input-field mb-6"
-            name="source"
-            value={form.source}
-            onChange={handleChange}
-          />
-
-          <div className="flex justify-end gap-4">
-
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={onClose}
+          <label className="field">
+            <span>Severity</span>
+            <select
+              className="control"
+              name="severity"
+              value={form.severity}
+              onChange={handleChange}
+              required
             >
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="CRITICAL">Critical</option>
+            </select>
+          </label>
+
+          <label className="field">
+            <span>Source</span>
+            <input
+              className="control"
+              name="source"
+              value={form.source}
+              onChange={handleChange}
+              required
+            />
+          </label>
+
+          <div className="actions" style={{ justifyContent: "flex-end" }}>
+            <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>
 
-            <button
-              type="submit"
-              className="btn-primary"
-            >
+            <button type="submit" className="btn btn-accent">
               Save Changes
             </button>
-
           </div>
-
         </form>
-
       </div>
-
     </div>
   );
 }

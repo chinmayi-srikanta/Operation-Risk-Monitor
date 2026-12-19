@@ -40,33 +40,14 @@ export const getAlerts = async () => {
 export const updateEvent = async (id, eventData) => {
   const token = localStorage.getItem("token");
 
-  const response = await api.put(
-    `/events/${id}`,
-    eventData,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  const response = await api.put(`/events/${id}`, eventData, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   return response.data;
 };
-export const deleteEvent = async (id) => {
-  const token = localStorage.getItem("token");
-
-  const response = await api.delete(
-    `/events/${id}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  return response.data;
-};
-
 export const getAuditLogs = async () => {
   const token = localStorage.getItem("token");
 
@@ -88,9 +69,44 @@ export const resolveAlert = async (id) => {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
 
   return response.data;
 };
+export const getProfile = async () =>
+  (await api.get("/profile", { headers: authHeaders() })).data.user;
+export const getIncidents = async () =>
+  (await api.get("/incidents", { headers: authHeaders() })).data;
+export const getIncident = async (id) =>
+  (await api.get(`/incidents/${id}`, { headers: authHeaders() })).data;
+export const updateIncidentStatus = async (id, status) =>
+  (
+    await api.patch(
+      `/incidents/${id}/status`,
+      { status },
+      { headers: authHeaders() },
+    )
+  ).data;
+export const addIncidentNote = async (id, note) =>
+  (
+    await api.post(
+      `/incidents/${id}/notes`,
+      { note },
+      { headers: authHeaders() },
+    )
+  ).data;
+export const assignIncident = async (id, user_id) =>
+  (
+    await api.post(
+      `/incidents/${id}/assignments`,
+      { user_id },
+      { headers: authHeaders() },
+    )
+  ).data;
+export const getUsers = async () =>
+  (await api.get("/users", { headers: authHeaders() })).data;
+function authHeaders() {
+  return { Authorization: `Bearer ${localStorage.getItem("token")}` };
+}
 export default api;
