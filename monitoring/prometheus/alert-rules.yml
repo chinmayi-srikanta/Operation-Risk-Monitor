@@ -1,0 +1,83 @@
+# SLO (a): 99.5% of POST /api/ingest/events requests are not 5xx over 30 days (budget 0.005).
+# SLO (b): 95% of ingest requests finish within 300 ms over 30 days (budget 0.05).
+# Burn rate = error ratio / budget. Fast burn: 14.4x over 1h AND 5m. Slow burn: 6x over 6h AND 30m.
+groups:
+  - name: orm-ingest-slo-recording
+    interval: 15s
+    rules:
+      - record: orm:ingest_error_ratio:rate5m
+        expr: |
+          (sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+",status_code=~"5.."}[5m])) or vector(0))
+          / sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+"}[5m]))
+      - record: orm:ingest_error_ratio:rate30m
+        expr: |
+          (sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+",status_code=~"5.."}[30m])) or vector(0))
+          / sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+"}[30m]))
+      - record: orm:ingest_error_ratio:rate1h
+        expr: |
+          (sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+",status_code=~"5.."}[1h])) or vector(0))
+          / sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+"}[1h]))
+      - record: orm:ingest_error_ratio:rate6h
+        expr: |
+          (sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+",status_code=~"5.."}[6h])) or vector(0))
+          / sum(rate(orm_ingest_requests_total{method="POST",route=~"/api/ingest/.+"}[6h]))
+
+      - record: orm:ingest_slow_ratio:rate5m
+        expr: |
+          1 - (sum(rate(orm_ingest_request_duration_seconds_bucket{method="POST",route=~"/api/ingest/.+",le="0.3"}[5m]))
+          / sum(rate(orm_ingest_request_duration_seconds_count{method="POST",route=~"/api/ingest/.+"}[5m])))
+      - record: orm:ingest_slow_ratio:rate30m
+        expr: |
+          1 - (sum(rate(orm_ingest_request_duration_seconds_bucket{method="POST",route=~"/api/ingest/.+",le="0.3"}[30m]))
+          / sum(rate(orm_ingest_request_duration_seconds_count{method="POST",route=~"/api/ingest/.+"}[30m])))
+      - record: orm:ingest_slow_ratio:rate1h
+        expr: |
+          1 - (sum(rate(orm_ingest_request_duration_seconds_bucket{method="POST",route=~"/api/ingest/.+",le="0.3"}[1h]))
+          / sum(rate(orm_ingest_request_duration_seconds_count{method="POST",route=~"/api/ingest/.+"}[1h])))
+      - record: orm:ingest_slow_ratio:rate6h
+        expr: |
+          1 - (sum(rate(orm_ingest_request_duration_seconds_bucket{method="POST",route=~"/api/ingest/.+",le="0.3"}[6h]))
+          / sum(rate(orm_ingest_request_duration_seconds_count{method="POST",route=~"/api/ingest/.+"}[6h])))
+
+  - name: orm-ingest-slo-alerts
+    rules:
+      - alert: IngestAvailabilityFastBurn
+        expr: |
+          orm:ingest_error_ratio:rate1h > (14.4 * 0.005)
+          and orm:ingest_error_ratio:rate5m > (14.4 * 0.005)
+        for: 2m
+        labels:
+          severity: critical
+          slo: ingest-availability
+        annotations:
+          summary: "Ingest availability error budget burning at 14.4x or more (1h and 5m)"
+      - alert: IngestAvailabilitySlowBurn
+        expr: |
+          orm:ingest_error_ratio:rate6h > (6 * 0.005)
+          and orm:ingest_error_ratio:rate30m > (6 * 0.005)
+        for: 15m
+        labels:
+          severity: warning
+          slo: ingest-availability
+        annotations:
+          summary: "Ingest availability error budget burning at 6x or more (6h and 30m)"
+      - alert: IngestLatencyFastBurn
+        expr: |
+          orm:ingest_slow_ratio:rate1h > (14.4 * 0.05)
+          and orm:ingest_slow_ratio:rate5m > (14.4 * 0.05)
+        for: 2m
+        labels:
+          severity: critical
+          slo: ingest-latency
+        annotations:
+          summary: "Ingest latency error budget burning at 14.4x or more (1h and 5m)"
+      - alert: IngestLatencySlowBurn
+        expr: |
+          orm:ingest_slow_ratio:rate6h > (6 * 0.05)
+          and orm:ingest_slow_ratio:rate30m > (6 * 0.05)
+        for: 15m
+        labels:
+          severity: warning
+          slo: ingest-latency
+        annotations:
+          summary: "Ingest latency error budget burning at 6x or more (6h and 30m)"

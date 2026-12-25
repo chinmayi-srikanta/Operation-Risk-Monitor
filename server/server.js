@@ -5,6 +5,7 @@ import morgan from "morgan";
 import dotenv from "dotenv";
 import pool from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import { ingestMetrics, metricsApp } from "./metrics.js";
 dotenv.config();
 import { authenticate } from "./middleware/authMiddleware.js";
 import eventRoutes from "./routes/eventRoutes.js";
@@ -27,7 +28,7 @@ app.use("/api/alerts", alertRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/audit-logs", auditRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/ingest", ingestRoutes);
+app.use("/api/ingest", ingestMetrics, ingestRoutes);
 app.use("/api/incidents", incidentRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.get("/api/profile", authenticate, (req, res) => {
@@ -56,6 +57,9 @@ if (process.env.NODE_ENV !== "test") {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
+  const METRICS_PORT = process.env.METRICS_PORT || 9100;
+  metricsApp.listen(METRICS_PORT, () => {
+    console.log(`Metrics on port ${METRICS_PORT}`);
+  });
 }
-
 export default app;

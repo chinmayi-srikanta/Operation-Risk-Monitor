@@ -1,0 +1,12 @@
+node_modules
+client
+test
+monitoring
+.git
+.env
+*.log
+dist
+build
+.vscode
+docker-compose.yml
+Dockerfile

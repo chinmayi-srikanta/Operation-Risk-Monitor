@@ -1,0 +1,89 @@
+{
+  "uid": "orm-ingest-slo",
+  "title": "ORM Ingestion SLOs",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Success rate (30d) - SLO 99.5%",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "1 - ((sum(increase(orm_ingest_requests_total{method=\"POST\",route=~\"/api/ingest/.+\",status_code=~\"5..\"}[30d])) or vector(0)) / sum(increase(orm_ingest_requests_total{method=\"POST\",route=~\"/api/ingest/.+\"}[30d])))" } ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 3,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 0.995 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Error budget remaining (30d)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "1 - (((sum(increase(orm_ingest_requests_total{method=\"POST\",route=~\"/api/ingest/.+\",status_code=~\"5..\"}[30d])) or vector(0)) / sum(increase(orm_ingest_requests_total{method=\"POST\",route=~\"/api/ingest/.+\"}[30d]))) / 0.005)" } ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 1,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 0.25 }, { "color": "green", "value": 0.5 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Requests within 300 ms (30d) - SLO 95%",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum(increase(orm_ingest_request_duration_seconds_bucket{method=\"POST\",route=~\"/api/ingest/.+\",le=\"0.3\"}[30d])) / sum(increase(orm_ingest_request_duration_seconds_count{method=\"POST\",route=~\"/api/ingest/.+\"}[30d]))" } ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 2,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 0.95 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Requests per second by status code",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{status_code}}", "expr": "sum by (status_code) (rate(orm_ingest_requests_total{method=\"POST\",route=~\"/api/ingest/.+\"}[1m]))" } ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Success rate (5m) vs 99.5% target",
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "success rate", "expr": "1 - orm:ingest_error_ratio:rate5m" } ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 2, "min": 0.9, "max": 1,
+        "custom": { "thresholdsStyle": { "mode": "line" } },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 0.995 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Latency percentiles (300 ms target line)",
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "p50", "expr": "histogram_quantile(0.50, sum by (le) (rate(orm_ingest_request_duration_seconds_bucket{method=\"POST\",route=~\"/api/ingest/.+\"}[5m])))" },
+        { "refId": "B", "legendFormat": "p95", "expr": "histogram_quantile(0.95, sum by (le) (rate(orm_ingest_request_duration_seconds_bucket{method=\"POST\",route=~\"/api/ingest/.+\"}[5m])))" },
+        { "refId": "C", "legendFormat": "p99", "expr": "histogram_quantile(0.99, sum by (le) (rate(orm_ingest_request_duration_seconds_bucket{method=\"POST\",route=~\"/api/ingest/.+\"}[5m])))" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s",
+        "custom": { "thresholdsStyle": { "mode": "line" } },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.3 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Availability error-budget burn rate (fast alert 14.4, slow alert 6)",
+      "gridPos": { "x": 0, "y": 13, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "5m", "expr": "orm:ingest_error_ratio:rate5m / 0.005" },
+        { "refId": "B", "legendFormat": "1h", "expr": "orm:ingest_error_ratio:rate1h / 0.005" },
+        { "refId": "C", "legendFormat": "6h", "expr": "orm:ingest_error_ratio:rate6h / 0.005" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none",
+        "custom": { "thresholdsStyle": { "mode": "line" } },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 6 }, { "color": "red", "value": 14.4 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Latency error-budget burn rate (fast alert 14.4, slow alert 6)",
+      "gridPos": { "x": 12, "y": 13, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "5m", "expr": "orm:ingest_slow_ratio:rate5m / 0.05" },
+        { "refId": "B", "legendFormat": "1h", "expr": "orm:ingest_slow_ratio:rate1h / 0.05" },
+        { "refId": "C", "legendFormat": "6h", "expr": "orm:ingest_slow_ratio:rate6h / 0.05" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none",
+        "custom": { "thresholdsStyle": { "mode": "line" } },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 6 }, { "color": "red", "value": 14.4 } ] } }, "overrides": [] }
+    }
+  ]
+}

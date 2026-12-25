@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: orm
+    folder: ORM
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
